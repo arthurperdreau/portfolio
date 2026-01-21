@@ -4,3 +4,28 @@
 
 body {
 }
+@layer utilities {
+    .text-brand {
+        color: #00B2FF;
+    }
+
+    .bg-brand {
+        background-color: #00B2FF;
+    }
+
+    .border-brand {
+        border-color: #00B2FF;
+    }
+
+    .focus\:ring-brand:focus {
+        --tw-ring-color: #00B2FF;
+    }
+
+    .hover\:text-brand:hover {
+        color: #00B2FF;
+    }
+
+    .hover\:bg-brand:hover {
+        background-color: #00B2FF;
+    }
+}

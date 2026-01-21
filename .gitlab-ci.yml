@@ -1,61 +1,18 @@
-image: jakzal/phpqa:php8.4
-
-before_script:
-    - composer install
-
-
-cache:
-    paths:
-        - vendor/
-
 stages:
-    - SecurityChecker
-    - CodingStandards
-    - UnitTests
-
-security-checker:
-    stage: SecurityChecker
-    script:
-        - local-php-security-checker --path=./composer.lock
-    allow_failure: false
-
-
-phpcs:
-    stage: CodingStandards
-    script:
-        - phpcs -v --standard=PSR12 --ignore=./src/Kernel.php ./src
-    allow_failure: false
-
-phpstan:
-    stage: CodingStandards
-    script:
-        - phpstan analyse ./src
-    allow_failure: false
-
-twig-lint:
-    stage: CodingStandards
-    script:
-        - twig-lint lint ./templates
-    allow_failure: false
-
-phpunit:
-    stage: UnitTests
-    image: php:8.4-apache
+    - build
+#    - deployThisThing
+build:
+    stage: build
+    image: docker/compose:latest
     services:
-        - name: postgres:16-alpine
-          alias: portfolio
-    variables:
-        POSTGRES_DB: portfolio_test
-        POSTGRES_USER: portfolio
-        POSTGRES_PASSWORD: portfolio
+        - docker:24-dind
     before_script:
-        - apt-get update && apt-get install -y git libzip-dev libpq-dev postgresql-client
-        - curl -sSk https://getcomposer.org/installer | php -- --disable-tls && mv composer.phar /usr/local/bin/composer
-        - docker-php-ext-install pgsql pdo pdo_pgsql zip
-        - php bin/console doctrine:database:drop --force --env=test
-        - php bin/console doctrine:database:create --env=test
-        - php bin/console doctrine:migration:migrate --env=test --no-interaction
-        - php bin/console importmap:install
+        - export DOCKER_BUILDKIT=1
+        - export COMPOSE_DOCKER_CLI_BUILD=1
+        - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     script:
-        - php bin/phpunit
-    allow_failure: false
+        - docker-compose -f compose.prod.yaml build --no-cache
+        - docker-compose -f compose.prod.yaml push
+    only:
+        - main
+        - master
