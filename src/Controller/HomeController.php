@@ -19,6 +19,7 @@ final class HomeController extends AbstractController
         Request $request,
         MailerInterface $mailer
     ): Response {
+
         $projects = $projectRepository->findAll();
 
         $form = $this->createForm(ContactForm::class);
