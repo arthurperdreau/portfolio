@@ -1,9 +1,14 @@
 stages:
     - build
 #    - deployThisThing
+variables:
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_BUILDKIT: 1
+    COMPOSE_DOCKER_CLI_BUILD: 1
 build:
     stage: build
     image: docker/compose:latest
+
     services:
         - docker:24-dind
     before_script:
